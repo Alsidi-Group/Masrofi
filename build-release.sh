@@ -10,8 +10,8 @@
 set -euo pipefail
 
 # -------- إعدادات الإصدار (المصدر الوحيد للحقيقة) --------
-VER="2.2.0"            # versionName
-VERSION_CODE="25"      # versionCode
+VER="2.2.1"            # versionName
+VERSION_CODE="26"      # versionCode
 ALIAS="masrofi"
 KS_PASS='Masrofi@2026'
 # يمكن تجاوزها مؤقتاً:  bash build-release.sh <versionName> <versionCode>

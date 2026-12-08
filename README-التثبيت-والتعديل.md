@@ -1,9 +1,32 @@
-# مصروفي v2.2.0 — دليل التثبيت والتعديل
+# مصروفي v2.2.1 — دليل التثبيت والتعديل
 
 **المطوّر:** مــروان السيــدي | Marwan Alsidi • دولــة لــيـبـيـا 🇱🇾 • Alsidi Group
-**الحزمة:** `com.marwanalsidi.masrofi` • versionCode **25** • versionName **2.2.0**
+**الحزمة:** `com.marwanalsidi.masrofi` • versionCode **26** • versionName **2.2.1**
 
 ---
+
+## ■ ما الجديد في v2.2.1 (code 26) — إصلاح انهيار خدمة الإشعارات
+
+- **إصلاح الانهيار الظاهر عند فتح التطبيق** (تقرير الخطأ في لقطة الشاشة):
+  `java.lang.RuntimeException: Unable to start service com.marwanalsidi.masrofi.NotificationService
+  with null: android.app.ForegroundServiceStartNotAllowedException: Service.startForeground()
+  not allowed due to mAllowStartForeground false`.
+- **السبب الجذري:** خدمة الإشعارات الأمامية كانت تعيد `START_STICKY` — فبعد أن يقتل أندرويد العملية
+  (ضغط ذاكرة/مسح التطبيق من الأخيرة) يعيد تشغيل الخدمة **من الخلفية وبـ Intent فارغ** (عبر عبارة
+  "with null" في التقرير)، ويستدعي `startForeground()` **بلا أي حماية** — وأندرويد 12+ يمنع
+  انتقال الخدمة للمقدمة من حالة خلفية → استثناء غير معالَج → انهيار كامل العملية وتسجيل التقرير.
+- **الإصلاح (3 طبقات دفاعية):**
+  1. `NotificationService.onStartCommand` — حماية `startForeground()` بـ `try/catch(Throwable)`
+     وعند الرفض: `stopSelf()` والخروج بهدوء (لا انهيار).
+  2. `START_NOT_STICKY` بدل `START_STICKY` — لا إعادة تشغيل للخدمة من الخلفية نهائياً؛
+     الإشعار المستمر يعود تلقائياً عند فتح التطبيق، وإشعار منتصف الليل يعمل عبر المنبه
+     (`MidnightReceiver`) كما هو بلا تأثر.
+  3. نقل `startForegroundService()` من `onCreate` إلى `onResume` في `MainActivity` —
+     حالة أهلية أمامية مؤكدة على أندرويد 12+ (نشاط ظاهر فعلاً).
+- **صفر تغيير وظيفي أو بصري** — إصلاح استقرار فقط، وأداة تدقيق الاستدعاءات: 0 مخالفات في 160 ملف.
+- **نفس شهادة التوقيع** — ترقية مباشرة من v2.1.0/v2.2.0 بلا حذف؛ ومن v2.0.0 أو أقدم احذف أولاً.
+- **بصمة APK ‏v2.2.1 (ملف SHA-256):** `821d03357e5d17ca3158ba0e6ef130e48bc3956bacd9130bbb0ad63d9f2c9cb2`
+- **بصمة الشهادة (Cert SHA-256):** `de0058a896a49b7d4c81d4981e6bc5aeafb9d55045921315fe195651725a152c` — كما هي
 
 ## ■ ما الجديد في v2.2.0 (code 25) — إكمال تطبيق التصميم على الشاشات
 
@@ -194,7 +217,7 @@
 
 | الملف | الوصف |
 |---|---|
-| `Masrofi-v2.2.0.apk` | التطبيق الجاهز للتثبيت (موقّع، 397 KB تقريباً) — التصميم المطبق على الشاشات |
+| `Masrofi-v2.2.1.apk` | التطبيق الجاهز للتثبيت (موقّع، 397 KB تقريباً) — إصلاح انهيار خدمة الإشعارات |
 | `Masrofi-apktool-decoded.zip` | المشروع مفكوكاً بالكامل (Smali + الموارد + AndroidManifest) — مجلد `decoded-v2.2.0/` |
 | `update.json` | نموذج فحص التحديثات داخل التطبيق (versionCode 14 / versionName 1.9.4) |
 | `index.html` | صفحة تحميل عربية أنيقة **مكتفة ذاتياً** — تعمل دون إنترنت |
@@ -217,12 +240,12 @@
 - **من لديه أي إصدار سابق (حتى v2.0.0):** أندرويد سيرفض التثبيت فوق القديم. **احذف الإصدار القديم أولاً**، وصدّر إيصالاتك من داخل التطبيق قبل الحذف (قاعدة البيانات محلية وتُحذف مع التطبيق).
 - **بصمة شهادة v2.1.0 (Cert SHA-256):**
   `de0058a896a49b7d4c81d4981e6bc5aeafb9d55045921315fe195651725a152c`
-- **بصمة APK ‏v2.2.0 (ملف SHA-256):**
-  `a883a620f08a9079d9acf4a2f44e576f43acf230bc9ef5f7851e2c680892e5c8`
+- **بصمة APK ‏v2.2.1 (ملف SHA-256):**
+  `821d03357e5d17ca3158ba0e6ef130e48bc3956bacd9130bbb0ad63d9f2c9cb2`
 
 ## ■ التثبيت على الهاتف
 
-1. انقل `Masrofi-v2.2.0.apk` إلى الهاتف وافتحه.
+1. انقل `Masrofi-v2.2.1.apk` إلى الهاتف وافتحه.
 2. فعّل «التثبيت من مصادر غير معروفة» إن طُلب منك.
 3. إن كان لديك إصدار سابق: احذفه أولاً (بعد تصدير الإيصالات).
 4. أنشئ حساباً محلياً أو اختر Gmail، ثم أضف راتبك وابدأ.
@@ -230,10 +253,10 @@
 ## ■ التثبيت عبر ADB (للمطورين)
 
 ```bash
-adb install -r Masrofi-v2.2.0.apk
+adb install -r Masrofi-v2.2.1.apk
 # بعد حذف إصدار قديم بتوقيع مختلف:
 adb uninstall com.marwanalsidi.masrofi
-adb install Masrofi-v2.2.0.apk
+adb install Masrofi-v2.2.1.apk
 ```
 
 ## ■ التحقق من سلامة الملفات
@@ -246,7 +269,7 @@ bash verify-release.sh
 sha256sum -c SHA256SUMS.txt
 
 # فحص التوقيع والشهادة:
-apksigner verify --print-certs Masrofi-v2.2.0.apk
+apksigner verify --print-certs Masrofi-v2.2.1.apk
 ```
 
 سكربت `verify-release.sh` يتحقق من: وجود الملفات السبعة، مطابقة البصمات، صلاحية التوقيع، تطابق الشهادة مع البصمة المعروفة، badging الحزمة والإصدار، اتساق `update.json`، واكتمال `index.html` — بأكواد خروج مناسبة للاستخدام في CI.
@@ -276,11 +299,11 @@ bash build-release.sh 1.9.4 15     # إصدار جديد: يرقّع apktool.yml
 ## ■ النشر وروابط التحميل المباشر
 
 1. ارفع ملفات هذه الحزمة إلى جذر المستودع `Alsidi-Group/Masrofi` (فرع main):
-   `Masrofi-v2.2.0.apk` + `update.json` + `index.html`
+   `Masrofi-v2.2.1.apk` + `update.json` + `index.html`
 2. يصبح التحميل المباشر متاحاً على:
-   `https://github.com/Alsidi-Group/Masrofi/raw/main/Masrofi-v2.2.0.apk`
+   `https://github.com/Alsidi-Group/Masrofi/raw/main/Masrofi-v2.2.1.apk`
 3. تطبيق v1.7.0+ سيرى التحديثات القادمة تلقائياً عبر `update.json` على GitHub.
-4. إصدار GitHub Release رسمي اختياري: Attach the APK → وسم `v2.2.0`.
+4. إصدار GitHub Release رسمي اختياري: Attach the APK → وسم `v2.2.1`.
 5. يمكنك أيضاً استضافة `index.html` وAPK على أي استضافة ثابتة (GitHub Pages مثلاً) — الصفحة مكتفة ذاتياً وتعمل كما هي.
 
 ## ■ ملاحظة أمنية (مهمة للسجل)

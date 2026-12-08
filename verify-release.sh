@@ -9,8 +9,8 @@ set -u
 PKG="${1:-.}"
 cd "$PKG" 2>/dev/null || { echo "✗ المجلد غير موجود: $PKG"; exit 1; }
 
-VER="2.2.0"
-CODE="25"
+VER="2.2.1"
+CODE="26"
 APK="Masrofi-v${VER}.apk"
 DEC="Masrofi-apktool-decoded.zip"
 SDK="${ANDROID_BUILD_TOOLS:-}"   # يمكن تمرير مسار build-tools هنا
