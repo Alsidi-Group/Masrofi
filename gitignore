@@ -1,0 +1,24 @@
+# أسرار التوقيع — لا تُرفع أبداً
+*.keystore
+*.jks
+*.p12
+*.pk8
+*.pem
+keystore.properties
+# استثناء: APK الإصدار الحالي فقط (رابط التحديث المباشر يعتمده)
+Masrofi-v*.apk
+!Masrofi-v2.3.0.apk
+*.idsig
+
+# مخارج البناء ومجلدات العمل المفكوكة
+decoded-v*/
+build/
+dist/
+tmp/
+
+# نظام/محررات
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

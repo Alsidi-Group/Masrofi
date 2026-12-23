@@ -1,6 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "2.2.1",
-  "apkUrl": "https://github.com/Alsidi-Group/Masrofi/raw/main/Masrofi-v2.2.1.apk",
-  "notes": "إصلاح انهيار خدمة الإشعارات (ForegroundServiceStartNotAllowedException):\n* حماية startForeground في الخدمة مع إيقافها بهدوء عند الرفض بدل الانهيار\n* START_NOT_STICKY — لا إعادة تشغيل للخدمة من الخلفية بعد قتل العملية\n* بدء الخدمة من onResume في حالة أمامية مؤكدة على أندرويد 12+\n* إصلاح استقرار فقط — نفس الميزات والألوان، ونفس شهادة التوقيع (ترقية مباشرة)"
+  "versionCode": 27,
+  "versionName": "2.3.0",
+  "apkUrl": "https://github.com/Alsidi-Group/Masrofi/raw/main/Masrofi-v2.3.0.apk",
+  "sha256": "ecb3f61e07f0aa01d4646f05a8f236aa85ef7a304c7a8087e30f7051476f3351",
+  "notes": "إصدار أمني شامل — ⚠ يتطلب حذف النسخة القديمة أولاً (تدوير مفتاح التوقيع):\n* تصدير الإيصالات من الإعدادات قبل الحذف\n* تدوير مفتاح التوقيع وإزالة الأسرار من المستودع\n* PBKDF2 لكلمات المرور + قفل محاولات الدخول\n* تحقق رابط التحديث + حماية CSV + تحصين ReceiptProvider\n* إصلاح localtime وSplash والخدمات والإشعارات وإغلاق التدفقات\n* اكتمال الترجمة 13 لغة"
 }

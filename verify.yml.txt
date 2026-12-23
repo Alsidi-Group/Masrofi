@@ -1,0 +1,18 @@
+name: verify-release
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: تدقيق سجلات الاستدعاءات (Smali)
+        run: |
+          unzip -q Masrofi-apktool-decoded.zip -d /tmp/src
+          python3 tools/audit_invokes.py /tmp/src/decoded-v*/smali/com/marwanalsidi/masrofi/*.smali
+      - name: فحص الأسرار (توكنات/مفاتيح/كلمات سر)
+        run: |
+          ! grep -rIl "GHSAT0\|ghp_\|github_pat_" --exclude-dir=.git .
+          ! ls *.keystore *.p12 *.jks *.pk8 2>/dev/null
+          ! grep -rn -- "Masrofi@2""026" --include="*.md" --include="*.sh" --include="*.json" --include="*.html" --exclude-dir=.github .
+      - name: اتساق update.json وSHA256SUMS
+        run: python3 tools/check_meta.py

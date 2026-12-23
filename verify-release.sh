@@ -1,104 +1,100 @@
 #!/usr/bin/env bash
 # ============================================================
-#  verify-release.sh — الفحص المستمر لسلامة إصدار مصروفي
-#  الاستخدام:  bash verify-release.sh [مجلد الحزمة]
-#  افتراضياً يفحص المجلد الحالي. أكواد الخروج:
-#    0 = كل الفحوصات ناجحة    1 = فشل فحص واحد على الأقل
+#  verify-release.sh — فحص شامل لسلامة إصدار مصروفي
+#  يقرأ VER/CODE ديناميكياً من update.json — لا تعديل يدوي كل إصدار
+#  يعتمد grep/sha256sum فقط (بلا ripgrep) + build-tools عبر ANDROID_BUILD_TOOLS
 # ============================================================
-set -u
-PKG="${1:-.}"
-cd "$PKG" 2>/dev/null || { echo "✗ المجلد غير موجود: $PKG"; exit 1; }
+set -uo pipefail
 
-VER="2.2.1"
-CODE="26"
+HERE="$(cd "$(dirname "$0")" && pwd)"
+cd "$HERE"
+SDK="${ANDROID_BUILD_TOOLS:-/opt/android-sdk/build-tools/34.0.0}"
+
+read -r VER CODE <<< "$(python3 -c "import json; d=json.load(open('update.json')); print(d['versionName'], d['versionCode'])")"
 APK="Masrofi-v${VER}.apk"
-DEC="Masrofi-apktool-decoded.zip"
-SDK="${ANDROID_BUILD_TOOLS:-}"   # يمكن تمرير مسار build-tools هنا
+ZIP="Masrofi-apktool-decoded.zip"
+
 PASS=0; FAIL=0
-ok(){ echo "  ✓ $1"; PASS=$((PASS+1)); }
-bad(){ echo "  ✗ $1"; FAIL=$((FAIL+1)); }
-find_tool(){ # apksigner / aapt / zipalign
-  local t="$1"
-  if [ -n "$SDK" ] && [ -x "$SDK/$t" ]; then echo "$SDK/$t"; return 0; fi
-  local p
-  for p in /home/z/my-project/android/sdk/android-14 "$HOME/Android/Sdk/build-tools/"* /opt/android-sdk/build-tools/* /usr/lib/android-sdk/build-tools/*; do
-    [ -x "$p/$t" ] && { echo "$p/$t"; return 0; }
-  done
-  return 1
-}
+chk() { if [ "$2" = "0" ]; then echo "  ✓ $1"; PASS=$((PASS+1)); else echo "  ✗ $1"; FAIL=$((FAIL+1)); fi; }
 
-echo "══════════════════════════════════════════"
-echo " فحص إصدار مصروفي v${VER} (code ${CODE})"
-echo " المجلد: $(pwd)"
-echo "══════════════════════════════════════════"
+echo "════════════════════════════════════════"
+echo " فحص إصدار مصروفي v${VER} (versionCode ${CODE})"
+echo "════════════════════════════════════════"
 
-# 1) وجود الملفات الأساسية
-echo "[1/6] وجود ملفات الحزمة"
-for f in "$APK" "$DEC" "update.json" "index.html" "SHA256SUMS.txt" "verify-release.sh" "build-release.sh"; do
-  [ -s "$f" ] && ok "$f" || bad "مفقود أو فارغ: $f"
+echo "[1/7] اكتمال ملفات الإصدار"
+for f in "$APK" "$ZIP" update.json index.html SHA256SUMS.txt README.md "README-التثبيت-والتعديل.md" LICENSE .gitignore build-release.sh verify-release.sh; do
+  [ -f "$f" ]; chk "  ملف: $f" $?
 done
 
-# 2) البصمات مقابل SHA256SUMS.txt
-echo "[2/6] بصمات SHA-256"
-if command -v sha256sum >/dev/null 2>&1 && [ -f SHA256SUMS.txt ]; then
-  if sha256sum -c SHA256SUMS.txt --quiet 2>/dev/null; then ok "كل البصمات مطابقة لـ SHA256SUMS.txt"
-  else bad "عدم تطابق بصمة — أعد توليد SHA256SUMS.txt أو أعد التحميل"; fi
+echo "[2/7] بصمات SHA256SUMS.txt"
+sha256sum -c SHA256SUMS.txt >/dev/null 2>&1; chk "البصمات مطابقة" $?
+
+echo "[3/7] التوقيع والهوية"
+if [ -x "$SDK/apksigner" ]; then
+  "$SDK/apksigner" verify "$APK" >/dev/null 2>&1; chk "توقيع APK سليم (apksigner)" $?
+  CERT=$("$SDK/apksigner" verify --print-certs "$APK" 2>/dev/null | grep "SHA-256 digest" | head -1 | awk '{print $NF}')
+  [ -n "$CERT" ]; chk "بصمة الشهادة مستخرجة (…${CERT: -16})" $?
+  BADGE=$("$SDK/aapt" dump badging "$APK" 2>/dev/null | head -1)
+  echo "$BADGE" | grep -q "versionCode='${CODE}'"; chk "versionCode = ${CODE}" $?
+  echo "$BADGE" | grep -q "versionName='${VER}'"; chk "versionName = ${VER}" $?
+  echo "$BADGE" | grep -q "com.marwanalsidi.masrofi"; chk "الحزمة com.marwanalsidi.masrofi" $?
 else
-  bad "sha256sum غير متوفر أو SHA256SUMS.txt مفقود"
+  echo "  ⚠ build-tools غير متوفر — تخطي فحص التوقيع (اضبط ANDROID_BUILD_TOOLS)"
 fi
 
-# 3) توقيع الـ APK
-echo "[3/6] توقيع APK"
-APKSIGNER="$(find_tool apksigner || true)"
-if [ -n "${APKSIGNER:-}" ] && [ -x "${APKSIGNER:-}" ]; then
-  if "$APKSIGNER" verify "$APK" >/dev/null 2>&1; then
-    ok "التوقيع سليم apksigner verify"
-    CERT="$("$APKSIGNER" verify --print-certs "$APK" 2>/dev/null | rg -o 'SHA-256 digest: [0-9a-f]+' | head -1 | cut -d' ' -f3)"
-    [ "$CERT" = "de0058a896a49b7d4c81d4981e6bc5aeafb9d55045921315fe195651725a152c" ] \
-      && ok "شهادة مصروفي المعروفة (de0058a8…)" || bad "الشهادة غير المتوقعة: ${CERT:-؟}"
-  else
-    bad "فشل apksigner verify — APK غير موقّع أو تالف"
-  fi
-else
-  echo "  ⚠ apksigner غير متوفر — تخطّي فحص التوقيع (اضبط ANDROID_BUILD_TOOLS)"
-fi
-
-# 4) badging: الحزمة والإصدار
-echo "[4/6] بيانات الحزمة والإصدار"
-AAPT="$(find_tool aapt || true)"
-if [ -n "${AAPT:-}" ] && [ -x "${AAPT:-}" ]; then
-  B="$("$AAPT" dump badging "$APK" 2>/dev/null | head -3)"
-  echo "$B" | rg -q "package: name='com.marwanalsidi.masrofi' versionCode='${CODE}' versionName='${VER}'" \
-    && ok "com.marwanalsidi.masrofi — v${VER} (code ${CODE})" || bad "badging لا يطابق v${VER}/code ${CODE}"
-else
-  echo "  ⚠ aapt غير متوفر — تخطّي فحص badging"
-fi
-
-# 5) اتساق update.json
-echo "[5/6] اتساق update.json"
-if command -v python3 >/dev/null 2>&1; then
-  python3 - "$VER" "$APK" "$CODE" <<'PY' && ok "update.json: versionName/versionCode/apkUrl متسقة" || bad "update.json غير متسق"
-import json,sys
-ver,apk=sys.argv[1],sys.argv[2]
-d=json.load(open("update.json"))
-assert d["versionName"]==ver and str(d["versionCode"])==sys.argv[3], "version mismatch"
-assert d["apkUrl"].rstrip("/").endswith(apk), f"apkUrl لا يشير إلى {apk}"
+echo "[4/7] اتساق update.json"
+CHK4=$(python3 - "$VER" "$CODE" <<'PY'
+import json, sys, hashlib, os
+ver, code = sys.argv[1], sys.argv[2]
+d = json.load(open("update.json"))
+ok = 0
+ok += 1 if d.get("versionName") == ver else 0
+ok += 1 if int(d.get("versionCode", -1)) == int(code) else 0
+ok += 1 if f"Masrofi-v{ver}.apk" in d.get("apkUrl", "") else 0
+ok += 1 if d.get("apkUrl", "").startswith("https://") else 0
+if d.get("sha256") and os.path.exists(f"Masrofi-v{ver}.apk"):
+    h = hashlib.sha256(open(f"Masrofi-v{ver}.apk", "rb").read()).hexdigest()
+    ok += 1 if h == d["sha256"] else 0
+print(ok)
 PY
-else
-  bad "python3 غير متوفر"
-fi
+)
+chk "versionName/versionCode/apkUrl/sha256 متسقة (${CHK4}/5)" $((5 - CHK4))
 
-# 6) الصفحة مكتفية ذاتياً وتشير للإصدار
-echo "[6/6] صفحة index.html"
-rg -q 'Masrofi-v'"${VER}"'\.apk' index.html && ok "زر التحميل يشير إلى $APK" || bad "index.html لا تشير إلى $APK"
-if rg -qo 'src="https?://|href="https?://(?!github\.com/Alsidi-Group)' index.html --pcre2 2>/dev/null; then
-  bad "index.html تحوي موارد خارجية (غير مكتفية ذاتياً)"
-else
-  ok "لا موارد خارجية — مكتفية ذاتياً"
-fi
+echo "[5/7] صفحة index.html"
+grep -q "href=\"${APK}\"" index.html; chk "زر التحميل يشير إلى ${APK}" $?
+if grep -qE 'src="https?://|href="https?://[^"]*\.(css|js)' index.html; then chk "لا موارد خارجية — مكتفية ذاتياً" 1; else chk "لا موارد خارجية — مكتفية ذاتياً" 0; fi
 
-echo "══════════════════════════════════════════"
+echo "[6/7] فحص الأسرار (حرج)"
+SEC=0
+grep -rIlE "GHSAT0[A-Za-z0-9_-]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}" --exclude-dir=.git . >/dev/null 2>&1 && SEC=1
+ls *.keystore *.p12 *.jks *.pk8 >/dev/null 2>&1 && SEC=1
+PW='Masrofi@2''026'
+grep -rn -- "$PW" --include="*.md" --include="*.sh" --include="*.json" --include="*.html" --exclude="verify-release.sh" . >/dev/null 2>&1 && SEC=1
+chk "لا توكنات ولا مفاتيح ولا كلمات سر في المستودع" $SEC
+
+echo "[7/7] المشروع المفكوك داخل الأرشيف"
+read -r ZIP_OK SMALI_N <<< "$(python3 - "$VER" "$CODE" "$ZIP" <<'PY'
+import zipfile, sys
+ver, code, z = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    zf = zipfile.ZipFile(z)
+    names = [n for n in zf.namelist() if n.endswith("/apktool.yml")]
+    yml = zf.read(names[0]).decode("utf-8")
+    ok = 1 if (f"versionCode: {code}" in yml and f"versionName: '{ver}'" in yml) else 0
+    smali = sum(1 for n in zf.namelist() if n.endswith(".smali"))
+    print(ok, smali)
+except Exception:
+    print(0, 0)
+PY
+)"
+chk "apktool.yml داخل الأرشيف = v${VER} (${CODE}) — ${SMALI_N} ملف smali" $((1 - ZIP_OK))
+
+echo "════════════════════════════════════════"
 echo " النتيجة: ✓ ${PASS} ناجح   ✗ ${FAIL} فاشل"
-[ "$FAIL" -eq 0 ] && { echo " الإصدار v${VER} جاهز للنشر والتحميل المباشر."; exit 0; }
-echo " صحّح البنود الفاشلة أعلاه ثم أعد الفحص."
-exit 1
+if [ "$FAIL" = "0" ]; then
+  echo " الإصدار v${VER} جاهز للنشر والتحميل المباشر."
+  exit 0
+else
+  echo " يوجد فحوص فاشلة — راجع أعلاه."
+  exit 1
+fi

@@ -1,73 +1,84 @@
 #!/usr/bin/env bash
 # ============================================================
-#  build-release.sh — بناء وتوقيع إصدار مصروفي من المشروع المفكوك
-#  الاستخدام:  bash build-release.sh
-#  المتطلبات: java (JDK 17+) + apktool.jar + build-tools (aapt/apksigner/zipalign)
-#  لإصدار نسخة جديدة: عدّل VER و VERSION_CODE أدناه فقط، ثم عدّل
-#  versionCode/versionName في decoded/apktool.yml — أو مرّرها كوسيطتين:
-#      bash build-release.sh 1.9.0 13
+#  build-release.sh — بناء وتوقيع إصدار مصروفي (v2.3.0+)
+#  الاستخدام:  bash build-release.sh [versionName] [versionCode]
+#  الأسرار عبر متغيرات البيئة فقط — لا كلمات سر داخل هذا الملف:
+#    KS       مسار مفتاح التوقيع (يجب أن يكون خارج المستودع)
+#    KS_PASS  كلمة سر المفتاح (تُمرَّر لـ apksigner عبر env: فلا تظهر في ps aux)
+#    SRC      (اختياري) مجلد المشروع المفكوك مباشرة، وإلا يُكتشف تلقائياً
+#    ANDROID_BUILD_TOOLS  (اختياري) مسار build-tools
+#  مثال:
+#    KS=~/.android-keys/masrofi.p12 KS_PASS='...' bash build-release.sh 2.3.0 27
 # ============================================================
 set -euo pipefail
 
-# -------- إعدادات الإصدار (المصدر الوحيد للحقيقة) --------
-VER="2.2.1"            # versionName
-VERSION_CODE="26"      # versionCode
-ALIAS="masrofi"
-KS_PASS='Masrofi@2026'
-# يمكن تجاوزها مؤقتاً:  bash build-release.sh <versionName> <versionCode>
-VER="${1:-$VER}"
-VERSION_CODE="${2:-$VERSION_CODE}"
-# ---------------------------------------------------------
+VER="${1:-2.3.0}"
+VERSION_CODE="${2:-27}"
+ALIAS="${KS_ALIAS:-masrofi}"
+KS="${KS:?اضبط KS بمسار مفتاح التوقيع خارج المستودع}"
+KS_PASS="${KS_PASS:?اضبط KS_PASS بكلمة سر المفتاح}"
+KEY_PASS="${KEY_PASS:-$KS_PASS}"
+export KS_PASS KEY_PASS
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-SRC="${SRC:-$HERE/decoded-v${VER}}"
-SDK="${ANDROID_BUILD_TOOLS:-/home/z/my-project/android-build/android-14}"
-APKTOOL="${APKTOOL:-/home/z/my-project/android-build/apktool.jar}"
-KS="${KS:-/home/z/my-project/android-build/masrofi.keystore}"
+SDK="${ANDROID_BUILD_TOOLS:-/opt/android-sdk/build-tools/34.0.0}"
+APKTOOL="${APKTOOL:-$HERE/tools/apktool.jar}"
 OUT="$HERE/Masrofi-v${VER}.apk"
 
-echo "── بناء مصروفي v${VER} (versionCode ${VERSION_CODE})"
-
-# 0) أدوات
-for t in aapt apksigner zipalign; do
-  [ -x "$SDK/$t" ] || { echo "✗ أداة ناقصة: $SDK/$t"; exit 1; }
-done
-[ -f "$APKTOOL" ] || { echo "✗ apktool.jar غير موجود: $APKTOOL"; exit 1; }
-[ -f "$KS" ] || { echo "✗ مفتاح التوقيع غير موجود: $KS"; exit 1; }
-[ -d "$SRC" ] || { echo "✗ مجلد المشروع المفكوك غير موجود: $SRC (فك Masrofi-apktool-decoded.zip أولاً)"; exit 1; }
-
-# 1) ضمان مطابقة apktool.yml لأرقام الإصدار المعرفة أعلاه
-python3 - "$SRC/apktool.yml" "$VER" "$VERSION_CODE" <<'PY'
-import re,sys
-p,ver,code=sys.argv[1],sys.argv[2],sys.argv[3]
-s=open(p).read()
-s=re.sub(r"versionCode: \d+",f"versionCode: {code}",s)
-s=re.sub(r"versionName: ['\"]?[\d.]+['\"]?",f"versionName: '{ver}'",s)
-open(p,"w").write(s)
-PY
-echo "  ✓ apktool.yml ← versionCode ${VERSION_CODE} / versionName ${VER}"
-
-# 2) البناء
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
-java -jar "$APKTOOL" b "$SRC" -o "$TMP/unsigned.apk" --use-aapt2 >/dev/null
-echo "  ✓ apktool b — بناء ناجح"
 
-# 3) المحاذاة ثم التوقيع
+# ── اكتشاف مجلد المشروع المفكوك تلقائياً (يدعم decoded-v*/ أو فك الأرشيف) ──
+if [ -n "${SRC:-}" ] && [ -d "$SRC" ]; then
+  BUILD_SRC="$SRC"
+elif compgen -G "$HERE/decoded-v*/apktool.yml" >/dev/null 2>&1; then
+  BUILD_SRC="$(dirname "$(ls "$HERE"/decoded-v*/apktool.yml | sort -V | tail -n 1)")"
+elif [ -f "$HERE/Masrofi-apktool-decoded.zip" ]; then
+  unzip -q "$HERE/Masrofi-apktool-decoded.zip" -d "$TMP/src"
+  BUILD_SRC="$(dirname "$(find "$TMP/src" -maxdepth 2 -name apktool.yml | head -n 1)")"
+else
+  echo "✗ لا يوجد مشروع مفكوك (decoded-v*/ أو Masrofi-apktool-decoded.zip)"; exit 1
+fi
+[ -n "$BUILD_SRC" ] || { echo "✗ لم يُعثر على apktool.yml داخل المشروع المفكوك"; exit 1; }
+echo "── المشروع: $BUILD_SRC"
+
+# ── فحص الأدوات والمفتاح ──
+for t in aapt apksigner zipalign; do
+  [ -x "$SDK/$t" ] || { echo "✗ أداة ناقصة: $SDK/$t (اضبط ANDROID_BUILD_TOOLS)"; exit 1; }
+done
+[ -f "$KS" ] || { echo "✗ مفتاح التوقيع غير موجود: $KS"; exit 1; }
+if [ -f "$APKTOOL" ]; then
+  BUILD_CMD=(java -jar "$APKTOOL")
+elif command -v apktool >/dev/null 2>&1; then
+  BUILD_CMD=(apktool)
+else
+  echo "✗ apktool غير متوفر (اضبط APKTOOL=مسار الجار)"; exit 1
+fi
+
+# ── مطابقة أرقام الإصدار في apktool.yml ──
+python3 - "$BUILD_SRC/apktool.yml" "$VER" "$VERSION_CODE" <<'PY'
+import re, sys
+p, ver, code = sys.argv[1], sys.argv[2], sys.argv[3]
+s = open(p, encoding="utf-8").read()
+s = re.sub(r"versionCode:\s*\d+", f"versionCode: {code}", s)
+s = re.sub(r"versionName:\s*['\"]?[\d.]+['\"]?", f"versionName: '{ver}'", s)
+open(p, "w", encoding="utf-8").write(s)
+PY
+echo "── apktool.yml ← versionCode ${VERSION_CODE} / versionName ${VER}"
+
+# ── البناء ثم المحاذاة ثم التوقيع ──
+echo "── بناء مصروفي v${VER} (versionCode ${VERSION_CODE})"
+"${BUILD_CMD[@]}" b "$BUILD_SRC" -o "$TMP/unsigned.apk" --use-aapt2 >/dev/null
+echo "  ✓ apktool b — بناء ناجح"
 "$SDK/zipalign" -f -p 4 "$TMP/unsigned.apk" "$TMP/aligned.apk"
 "$SDK/apksigner" sign --ks "$KS" --ks-key-alias "$ALIAS" \
-  --ks-pass "pass:${KS_PASS}" --key-pass "pass:${KS_PASS}" \
+  --ks-pass "env:KS_PASS" --key-pass "env:KEY_PASS" \
   --out "$OUT" "$TMP/aligned.apk"
 echo "  ✓ التوقيع: $KS (alias ${ALIAS})"
 
-# 4) تحقق نهائي
+# ── تحقق نهائي ──
 "$SDK/apksigner" verify "$OUT"
 "$SDK/aapt" dump badging "$OUT" | head -1 | sed 's/^/  ✓ /'
-sha256sum "$OUT" | sed 's/^/  SHA256 /'
-
-# 5) تجديد البصمات وصفحة التحميل تلقائياً بعد كل إصدار
-cd "$HERE"
-# ملاحظة: index.html وREADME تعرضان بصمات — لا تدخلا في SHA256SUMS لتفادي الدوران
-  sha256sum "Masrofi-v${VER}.apk" "Masrofi-apktool-decoded.zip" "update.json" > SHA256SUMS.txt 2>/dev/null || true
-echo "── تم: $OUT جاهز للتحميل المباشر"
-echo "  لا تنسَ: حدّث versionName/versionCode/apkUrl في update.json ليتطابق مع الإصدار الجديد."
+sha256sum "$OUT"
+echo "── تم: $OUT جاهز"
+echo "  لا تنسَ: حدّث update.json (versionName/versionCode/apkUrl/sha256) وindex.html وSHA256SUMS.txt"
