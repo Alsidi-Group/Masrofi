@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مصروفي v2.2.1 — التحميل المباشر</title>
+<title>مصروفي v2.3.1 — التحميل المباشر</title>
 <style>
   :root{
     --bg:#110d1f; --card:#1a1430; --card2:#211942; --line:#332a5e;
-    --em:#8a63ec; --em2:#a085f6; --txt:#ece9f7; --mut:#9d93bd; --gold:#ffb27d;
+    --em:#8a63ec; --em2:#a085f6; --txt:#ece9f7; --mut:#9d93bd; --gold:#ffb27d; --red:#ff7b7b;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);line-height:1.9;min-height:100vh}
@@ -19,6 +19,7 @@
   .sub{color:var(--mut);font-size:1.02rem;margin-top:6px}
   .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px}
   .badge{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 15px;font-size:.82rem;color:var(--em2)}
+  .badge.hot{color:var(--gold);border-color:#6b3c10}
   .dl-box{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:20px;padding:30px 26px;text-align:center;margin:22px 0;box-shadow:0 14px 44px rgba(0,0,0,.35)}
   .btn{display:inline-block;background:linear-gradient(135deg,#ef6220,#ff7d3b);color:#1d0d02;font-weight:800;font-size:1.14rem;text-decoration:none;border-radius:14px;padding:16px 44px;box-shadow:0 8px 26px rgba(255,125,59,.4);transition:.2s}
   .btn:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,125,59,.55)}
@@ -38,14 +39,15 @@
   .warn{background:linear-gradient(160deg,#2a1608,#1f1006);border:1px solid #6b3c10;border-radius:16px;padding:20px 22px;margin:22px 0}
   .warn h3{color:var(--gold);font-size:1.02rem;margin-bottom:8px}
   .warn p{font-size:.92rem;color:#f3e4c8}
+  .warn.crit{background:linear-gradient(160deg,#2d0d0d,#210a0a);border-color:#8a2a2a}
+  .warn.crit h3{color:var(--red)}
+  .warn.crit p{color:#f6d8d8}
   ol.steps{margin:10px 24px 0 0}
   ol.steps li{padding:6px 0;font-size:.93rem}
   ol.steps b{color:var(--em2)}
   table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.88rem}
   th,td{padding:10px 12px;border:1px solid var(--line);text-align:right}
   th{background:var(--card2);color:var(--em2);font-weight:700}
-  td{color:var(--txt)}
-  td .mono{font-size:.78rem;color:var(--mut)}
   footer{text-align:center;color:var(--mut);font-size:.82rem;margin-top:40px;border-top:1px solid var(--line);padding-top:22px}
   footer b{color:var(--em2)}
   .copied{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--em);color:#160b28;font-weight:700;padding:9px 22px;border-radius:999px;font-size:.85rem;opacity:0;pointer-events:none;transition:.3s}
@@ -64,7 +66,6 @@
   .fl-btn{background:linear-gradient(135deg,#ef6220,#ff7d3b);color:#1d0d02;font-weight:800;text-decoration:none;border-radius:10px;padding:10px 22px;font-size:.9rem;white-space:nowrap;box-shadow:0 4px 14px rgba(255,125,59,.3);transition:.2s;flex-shrink:0}
   .fl-btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(255,125,59,.5)}
   .fl-btn.alt{background:var(--card);color:var(--em2);border:1px solid var(--line);box-shadow:none}
-  .fl-btn.alt:hover{border-color:var(--em);transform:none}
   .fl-hint{font-size:.86rem;color:var(--mut);margin-top:6px}
   @media(max-width:560px){.fl-row{flex-wrap:wrap}.fl-btn{flex:1 1 100%;text-align:center}}
   @media(max-width:520px){h1{font-size:1.55rem}.btn{padding:14px 30px;font-size:1rem;width:100%}}
@@ -86,112 +87,124 @@
         <rect x="71.2" y="69.2" width="6.8" height="1.7" fill="#3E1BA8"/>
       </svg>
     </div>
-    <h1>مصروفي <span>v2.2.1</span></h1>
+    <h1>مصروفي <span>v2.3.1</span></h1>
     <p class="sub">تطبيق إدارة المصروفات الشخصية — مروان السيدي (ليبيا) • تحميل مباشر بلا وسيط</p>
     <div class="badges">
-      <span class="badge">versionCode 26</span>
-      <span class="badge">إصلاح انهيار خدمة الإشعارات على أندرويد 12+</span>
-      <span class="badge">التصميم مطبق — Splash بزر «ابدأ» وبطاقات بنفسجية</span>
-      <span class="badge">أيقونة جديدة بالهوية البنفسجية</span>
-      <span class="badge">حاسبة ملء الشاشة</span>
-      <span class="badge">أرقام غربية 0-9</span>
+      <span class="badge">versionCode 28</span>
+      <span class="badge hot">من v2.2.1 أو أقدم: حذف أولاً — ومن v2.3.0: تحديث مباشر</span>
+      <span class="badge hot">إصلاحات أمنية شاملة + تشخيص ذاتي للانهيارات</span>
+      <span class="badge">PBKDF2 لكلمات المرور</span>
+      <span class="badge">قفل محاولات الدخول</span>
+      <span class="badge">حماية CSV والتحديثات</span>
+      <span class="badge">13 لغة مكتملة</span>
       <span class="badge">Android 11+ (API 30)</span>
-      <span class="badge">13 لغة</span>
-      <span class="badge">10 مظاهر</span>
-      <span class="badge">28 عملة</span>
+      <span class="badge">10 مظاهر • 28 عملة</span>
       <span class="badge">بلا إعلانات</span>
     </div>
   </header>
 
   <div class="dl-box">
-    <a class="btn" href="Masrofi-v2.2.1.apk" download>
+    <a class="btn" href="Masrofi-v2.3.1.apk" download>
       ⬇ تحميل التطبيق مباشرة
-      <small>Masrofi-v2.2.1.apk — ‏396.7 KB</small>
+      <small>Masrofi-v2.3.1.apk — ‏432.6 KB</small>
     </a>
-    <p class="meta">آخر تحديث: 8 ديسمبر 2026 • النقر يعمل على الهاتف والكمبيوتر</p>
-    <div class="hash" onclick="cp(this,'821d03357e5d17ca3158ba0e6ef130e48bc3956bacd9130bbb0ad63d9f2c9cb2')" title="انقر للنسخ">
+    <p class="meta">آخر تحديث: 23 ديسمبر 2026 • النقر يعمل على الهاتف والكمبيوتر</p>
+    <div class="hash" onclick="cp(this,'a2f5ff34b4ba35e0bd949b5a8a096311af497a12957bd1dd3cf879be8074392a')" title="انقر للنسخ">
       <span class="lbl">بصمة الملف SHA-256 (انقر للنسخ)</span>
-      <span class="mono">821d03357e5d17ca3158ba0e6ef130e48bc3956bacd9130bbb0ad63d9f2c9cb2</span>
+      <span class="mono">a2f5ff34b4ba35e0bd949b5a8a096311af497a12957bd1dd3cf879be8074392a</span>
     </div>
-    <div class="hash" onclick="cp(this,'de0058a896a49b7d4c81d4981e6bc5aeafb9d55045921315fe195651725a152c')" title="انقر للنسخ">
-      <span class="lbl">بصمة شهادة التوقيع (Cert SHA-256) — انقر للنسخ</span>
-      <span class="mono">de0058a896a49b7d4c81d4981e6bc5aeafb9d55045921315fe195651725a152c</span>
+    <div class="hash" onclick="cp(this,'d40b7361dc8b06109c417933da9003f7fdc13e9047c569119f1ef4732531d16e')" title="انقر للنسخ">
+      <span class="lbl">بصمة شهادة التوقيع الجديدة (Cert SHA-256) — انقر للنسخ</span>
+      <span class="mono">d40b7361dc8b06109c417933da9003f7fdc13e9047c569119f1ef4732531d16e</span>
     </div>
   </div>
 
   <div class="warn">
-    <h3>⚠ تنبيه مهم لمستخدمي الإصدارات السابقة (حتى v2.0.0)</h3>
-    <p>شهادة توقيع v2.1.0 وv2.2.0 وv2.2.1 واحدة — <b>الترقية المباشرة من v2.1.0 أو v2.2.0 تعمل بلا حذف</b>. أما من لديه v2.0.0 أو أقدم فأندرويد لن يقبل التثبيت فوق النسخة القديمة: <b>احذف الإصدار القديم أولاً</b> — وإن كانت لديك بيانات مهمة فاستخدم تصدير الإيصالات من داخل التطبيق قبل الحذف، لأن قاعدة البيانات محلية وتُحذف مع إزالة التطبيق.</p>
+    <h3>🩺 التشخيص الذاتي — إن تكرار الانهيار: أعد فتح التطبيق فورًا</h3>
+    <p>منذ v2.3.1 يظهر <b>تقرير العطل الكامل</b> على شاشة البداية قبل أي شيء آخر (اسم الاستثناء ومصدره).
+    <b>أرسل لقطة شاشة للتقرير</b> وسيُحدد السبب فورًا. ومن لديه v2.3.0: التحديث المباشر يعمل (نفس التوقيع الجديد)،
+    ومن v2.2.1 أو أقدم: تصدير الإيصالات ثم الحذف ثم التثبيت.</p>
+  </div>
+
+  <div class="warn crit">
+    <h3>⚠ إلزامي: الترقية من v2.2.1 أو أقدم تتطلب حذف النسخة القديمة أولاً</h3>
+    <p>تسرّب مفتاح التوقيع السابق وكلمة سره علناً، فتم <b>تدوير التوقيع</b> في هذا الإصدار. أندرويد لن يقبل التثبيت فوق النسخة القديمة (شهادة مختلفة): <b>1)</b> صدّر إيصالاتك من الإعدادات ← تصدير، <b>2)</b> احذف التطبيق، <b>3)</b> ثبّت v2.3.0، <b>4)</b> أنشئ حسابك وفعّل الإشعارات من جديد. من لا يملك بيانات مهمة: احذف مباشرة وثبّت.</p>
   </div>
 
   <div class="card" style="margin-bottom:14px">
-    <h3>✨ ما الجديد في v2.2.1 — إصلاح انهيار خدمة الإشعارات</h3>
+    <h3>🛡 ما الجديد في v2.3.0 — الإصدار الأمني الشامل</h3>
     <ul>
-      <li><b>إصلاح الانهيار الظاهر في تقرير الخطأ عند فتح التطبيق:</b> <code>ForegroundServiceStartNotAllowedException — Service.startForeground() not allowed due to mAllowStartForeground false</code></li>
-      <li><b>السبب:</b> خدمة الإشعارات كانت تعيد <code>START_STICKY</code>، فبعد قتل أندرويد العملية يعيد تشغيلها من الخلفية وبـ Intent فارغ، ثم <code>startForeground()</code> بلا حماية — وأندرويد 12+ يمنع الانتقال للمقدمة من الخلفية → انهيار كامل العملية</li>
-      <li><b>الإصلاح 1:</b> حماية <code>startForeground()</code> في الخدمة بـ <code>try/catch(Throwable)</code> وعند الرفض <code>stopSelf()</code> بهدوء بدل الانهيار</li>
-      <li><b>الإصلاح 2:</b> <code>START_NOT_STICKY</code> — لا إعادة تشغيل للخدمة من الخلفية نهائياً؛ الإشعار المستمر يعود عند فتح التطبيق وإشعار منتصف الليل يعمل عبر المنبه كما هو</li>
-      <li><b>الإصلاح 3:</b> نقل بدء الخدمة إلى <code>onResume</code> في الرئيسية — حالة أهلية أمامية مؤكدة</li>
-      <li><b>صفر تغيير وظيفي أو بصري</b> — نفس شهادة التوقيع، ترقية مباشرة من v2.1.0/v2.2.0</li>
+      <li><b>v2.3.1 — التشخيص الذاتي:</b> تقرير العطل يظهر على شاشة البداية فورًا عند إعادة الفتح + مقاومة فشل قنوات الإشعارات + تحصين إضافي لمزود الإيصالات</li>
+      <li><b>تدوير مفتاح التوقيع:</b> مفتاح RSA-4096 جديد (30 سنة) خارج المستودع، وإزالة كل الأسرار من المستودع وتاريخه</li>
+      <li><b>كلمات المرور:</b> PBKDF2-HMAC-SHA256 بـ120 ألف تكرار + مقارنة ثابتة الزمن + ترحيل تلقائي للحسابات القديمة</li>
+      <li><b>حماية الدخول:</b> قفل تدريجي بعد 5 محاولات فاشلة (30 ثانية تتضاعف) + حد أدنى 8 أحرف عند إنشاء الحساب</li>
+      <li><b>التحديثات:</b> فتح روابط التحميل مقصور على https ونطاقات GitHub الموثوقة فقط</li>
+      <li><b>تصدير CSV:</b> تحييد بادئات الصيغ (= + - @) ضد حقن أوامر Excel + اقتباس الأسطر الجديدة</li>
+      <li><b>قاعدة البيانات:</b> استعلامات اليوم/الشهر بالمنطقة الزمنية المحلية — لا انزلاق مصروفات منتصف الليل</li>
+      <li><b>الإشعارات:</b> إيقاف كامل للثلاثة مع الخدمة والمنبه؛ الإشعار اليومي قابل للسحب؛ لا بدء خدمة من الخلفية عند الإقلاع</li>
+      <li><b>الإدخال الرقمي:</b> قبول الأرقام العربية/الفارسية والفاصلة العربية + رفض اللانهاية + رسائل واضحة بدل تقارير أعطال وهمية</li>
+      <li><b>الموارد:</b> إغلاق كل الملفات المفتوحة في finally + تحصين مزود الإيصالات ضد اجتياز المسارات</li>
+      <li><b>اللغات:</b> اكتمال الترجمة في الـ13 لغة كلها + تعريب نصوص كانت عربية جامدة</li>
+      <li><b>المستودع:</b> سكربت بناء بلا كلمات سر + فحص أسرار آلي + ترخيص MIT + سير عمل CI</li>
     </ul>
   </div>
 
   <div class="grid">
     <div class="card">
-      <h3>📲 التثبيت على الهاتف</h3>
+      <h3>📲 التثبيت بعد التدوير (إلزامي)</h3>
       <ol class="steps">
-        <li>حمّل <b>Masrofi-v2.2.1.apk</b> من الزر أعلاه.</li>
-        <li>افتح الملف وفعّل «التثبيت من مصادر غير معروفة» إن طُلب.</li>
-        <li>من v2.0.0 أو أقدم: احذف الإصدار القديم أولاً (شهادة مختلفة).</li>
-        <li>أنشئ حساباً محلياً أو سجّل عبر Gmail، ثم أضف راتبك وابدأ.</li>
+        <li><b>صدّر إيصالاتك</b> من الإعدادات في النسخة القديمة إن وُجدت.</li>
+        <li><b>احذف التطبيق</b> القديم (شهادته كانت مكشوفة).</li>
+        <li>ثبّت <b>Masrofi-v2.3.1.apk</b> وفعّل «مصادر غير معروفة» إن طُلب.</li>
+        <li>أنشئ حسابك من جديد واستورد بياناتك وفعّل الإشعارات.</li>
       </ol>
     </div>
     <div class="card">
       <h3>🖥 التثبيت عبر ADB</h3>
       <ol class="steps">
         <li>فعّل «تصحيح USB» من خيارات المطور.</li>
-        <li>ثبّت بالأمر: <code>adb install -r Masrofi-v2.2.1.apk</code></li>
-        <li>لتحديث قاسٍ بعد تغيّر التوقيع: أزل القديم أولاً ثم ثبّت.</li>
+        <li>أزل القديم: <code>adb uninstall com.marwanalsidi.masrofi</code></li>
+        <li>ثبّت: <code>adb install Masrofi-v2.3.1.apk</code></li>
       </ol>
     </div>
     <div class="card">
       <h3>✅ التحقق من سلامة الملف</h3>
       <ol class="steps">
-        <li>على الكمبيوتر: <code>sha256sum Masrofi-v2.2.1.apk</code> وقارن بالبصمة أعلاه.</li>
-        <li>المطورون: <code>apksigner verify --print-certs Masrofi-v2.2.1.apk</code></li>
-        <li>الملف <code>SHA256SUMS.txt</code> بجانب الملفات يحوي كل البصمات.</li>
+        <li>على الكمبيوتر: <code>sha256sum Masrofi-v2.3.1.apk</code> وقارن بالبصمة أعلاه.</li>
+        <li>المطورون: <code>apksigner verify --print-certs Masrofi-v2.3.1.apk</code> — تطابق بصمة الشهادة الجديدة.</li>
+        <li>ملف <code>SHA256SUMS.txt</code> يغطي بقية ملفات الحزمة.</li>
       </ol>
     </div>
     <div class="card">
-      <h3>🔄 التحديث التلقائي</h3>
+      <h3>🔒 الخصوصية — الاتصالات الثلاثة فقط</h3>
       <ol class="steps">
-        <li>التطبيق يفحص التحديثات تلقائياً عند التشغيل.</li>
-        <li>المصادر: GitHub raw ← jsDelivr CDN ← رابط احتياطي.</li>
-        <li>مصدر الحقيقة: ملف <code>update.json</code> في المستودع.</li>
+        <li>فحص الإصدار عبر <code>update.json</code> على GitHub/jsDelivr.</li>
+        <li>التحقق من البريد عند الدخول بـGmail فقط (googleapis).</li>
+        <li>فتح رابط مجموعة الدعم على واتساب عند نقرك «تواصل الآن».</li>
+        <li>قاعدة البيانات محلية بالكامل — لا إعلانات ولا تتبع.</li>
       </ol>
     </div>
   </div>
 
-  <!-- FILELIST:START -->
   <div class="card" style="margin-bottom:14px" id="filelist">
-    <h3>📋 قائمة التحميل المباشر (8 ملفات — زر تحميل لكل ملف)</h3>
-    <p class="fl-hint">اضغط زر «تحميل» بجانب أي ملف لتنزيله فوراً — الروابط نسبية وتعمل على الهاتف والكمبيوتر، وكل بصمة قابلة للنسخ بالنقر عليها.</p>
+    <h3>📋 قائمة التحميل المباشر (9 ملفات — زر تحميل لكل ملف)</h3>
+    <p class="fl-hint">كل الروابط نسبية وتعمل على الهاتف والكمبيوتر، وكل بصمة قابلة للنسخ بالنقر عليها.</p>
     <div class="fl">
     <div class="fl-row fl-main">
       <div class="fl-ico">📦</div>
       <div class="fl-info">
-        <div class="fl-name">Masrofi-v2.2.1.apk</div>
-        <div class="fl-desc">التطبيق الجاهز للتثبيت — إصلاح انهيار خدمة الإشعارات (versionCode 26)</div>
-        <div class="fl-meta">396.7 KB • SHA-256: 821d03357e…2c9cb2 <button class="fl-copy" onclick="cp(this,'821d03357e5d17ca3158ba0e6ef130e48bc3956bacd9130bbb0ad63d9f2c9cb2')">نسخ البصمة</button></div>
+        <div class="fl-name">Masrofi-v2.3.1.apk</div>
+        <div class="fl-desc">التطبيق الموقّع بالشهادة الجديدة — الإصدار الأمني الشامل (versionCode 27)</div>
+        <div class="fl-meta">432.6 KB • SHA-256: a2f5ff34b4…74392a <button class="fl-copy" onclick="cp(this,'a2f5ff34b4ba35e0bd949b5a8a096311af497a12957bd1dd3cf879be8074392a')">نسخ البصمة</button></div>
       </div>
-      <a class="fl-btn" href="Masrofi-v2.2.1.apk" download>⬇ تحميل</a>
+      <a class="fl-btn" href="Masrofi-v2.3.1.apk" download>⬇ تحميل</a>
     </div>
     <div class="fl-row">
       <div class="fl-ico">🗂</div>
       <div class="fl-info">
         <div class="fl-name">Masrofi-apktool-decoded.zip</div>
-        <div class="fl-desc">المشروع مفكوكاً بالكامل (Smali + الموارد) لإعادة البناء والتعديل — مجلد decoded-v2.2.0 بالكود المصلح</div>
-        <div class="fl-meta">387.6 KB • SHA-256: 7adcfacba2…48e122 <button class="fl-copy" onclick="cp(this,'7adcfacba2c578dfba22d3c8255e63396fc49b69b472be67520c7b665b48e122')">نسخ البصمة</button></div>
+        <div class="fl-desc">المشروع مفكوكاً بالكامل (Smali + الموارد) — مجلد decoded-v2.3.0 بكل الإصلاحات</div>
+        <div class="fl-meta">403.4 KB • SHA-256: f1f2e882fd…32989a <button class="fl-copy" onclick="cp(this,'f1f2e882fd857251fa7217c78928a2768698503deaa8dfd1ac5cb98f8932989a')">نسخ البصمة</button></div>
       </div>
       <a class="fl-btn alt" href="Masrofi-apktool-decoded.zip" download>⬇ تحميل</a>
     </div>
@@ -199,8 +212,8 @@
       <div class="fl-ico">📖</div>
       <div class="fl-info">
         <div class="fl-name">README-التثبيت-والتعديل.md</div>
-        <div class="fl-desc">الدليل الشامل للتثبيت والتعديل وإعادة البناء</div>
-        <div class="fl-meta">30.7 KB • SHA-256: 09a01051ae…2b9ed5 <button class="fl-copy" onclick="cp(this,'09a01051aec7349bff40fd8f1da5d0b48db12a58ee07deeb405f75be662b9ed5')">نسخ البصمة</button></div>
+        <div class="fl-desc">الدليل الشامل المحدث: التثبيت بعد تدوير التوقيع + البناء بمتغيرات البيئة بلا كلمات سر</div>
+        <div class="fl-meta">36.3 KB • SHA-256: ed1e282f7b…fc01ea <button class="fl-copy" onclick="cp(this,'ed1e282f7b16db4f5fab1b3d82ca6561938374da72a5e86d33079a24a9fc01ea')">نسخ البصمة</button></div>
       </div>
       <a class="fl-btn alt" href="README-التثبيت-والتعديل.md" download>⬇ تحميل</a>
     </div>
@@ -208,8 +221,8 @@
       <div class="fl-ico">🔐</div>
       <div class="fl-info">
         <div class="fl-name">SHA256SUMS.txt</div>
-        <div class="fl-desc">بصمات SHA-256 لملفات الحزمة الأساسية للتحقق من السلامة</div>
-        <div class="fl-meta">0.3 KB • SHA-256: 9336e2208c…c3ae4c <button class="fl-copy" onclick="cp(this,'9336e2208c2c818ea3e805903ff44dde7e0f54e24d241da0ddad458f5fc3ae4c')">نسخ البصمة</button></div>
+        <div class="fl-desc">بصمات ملفات الحزمة الأساسية للتحقق من السلامة</div>
+        <div class="fl-meta">0.2 KB • SHA-256: a46bdc378d…0a19dd <button class="fl-copy" onclick="cp(this,'a46bdc378d5f649237a0b2c60c05194fb73f29795e4b36ee2bd65bf5050a19dd')">نسخ البصمة</button></div>
       </div>
       <a class="fl-btn alt" href="SHA256SUMS.txt" download>⬇ تحميل</a>
     </div>
@@ -217,8 +230,8 @@
       <div class="fl-ico">🔄</div>
       <div class="fl-info">
         <div class="fl-name">update.json</div>
-        <div class="fl-desc">نموذج فحص التحديثات داخل التطبيق (versionCode 26)</div>
-        <div class="fl-meta">0.7 KB • SHA-256: 6b04b5a586…2349f2 <button class="fl-copy" onclick="cp(this,'6b04b5a5868233d955da99ed853f3233168e95d2af3e9ec430dc16121b2349f2')">نسخ البصمة</button></div>
+        <div class="fl-desc">نموذج فحص التحديثات (versionCode 27) — مع حقل sha256 للتحقق</div>
+        <div class="fl-meta">0.7 KB • SHA-256: 69e4bfcfcc…87dc07 <button class="fl-copy" onclick="cp(this,'69e4bfcfcc651e73e25636a825c2fb051a8a52a7c6c6e67ff7d6eaa6c187dc07')">نسخ البصمة</button></div>
       </div>
       <a class="fl-btn alt" href="update.json" download>⬇ تحميل</a>
     </div>
@@ -226,8 +239,8 @@
       <div class="fl-ico">🛠</div>
       <div class="fl-info">
         <div class="fl-name">build-release.sh</div>
-        <div class="fl-desc">سكربت البناء والتوقيع الآلي (VER=2.2.1 / CODE=26)</div>
-        <div class="fl-meta">3.5 KB • SHA-256: 95880b9507…5e4297 <button class="fl-copy" onclick="cp(this,'95880b950726ae2ae6acc0efb093146a74c9972cecd658e31fd7a01e675e4297')">نسخ البصمة</button></div>
+        <div class="fl-desc">سكربت البناء والتوقيع — الأسرار عبر متغيرات البيئة فقط (KS/KS_PASS)</div>
+        <div class="fl-meta">4.0 KB • SHA-256: 5d89e0f791…d6da3f <button class="fl-copy" onclick="cp(this,'5d89e0f79156cef992239b152d5c034714da09eebae3ac7eb85409faf3d6da3f')">نسخ البصمة</button></div>
       </div>
       <a class="fl-btn alt" href="build-release.sh" download>⬇ تحميل</a>
     </div>
@@ -235,36 +248,35 @@
       <div class="fl-ico">✅</div>
       <div class="fl-info">
         <div class="fl-name">verify-release.sh</div>
-        <div class="fl-desc">سكربت الفحص المستمر لسلامة الإصدار</div>
-        <div class="fl-meta">5.0 KB • SHA-256: 111222a746…a2a646 <button class="fl-copy" onclick="cp(this,'111222a746d4715262f2d5f4cae393c11b70ffa3e621c24c8473c04b06a2a646')">نسخ البصمة</button></div>
+        <div class="fl-desc">فحص شامل ديناميكي من update.json + فحص أسرار آلي + بصمات وتوقيع</div>
+        <div class="fl-meta">4.8 KB • SHA-256: f6c112473e…fba2c7 <button class="fl-copy" onclick="cp(this,'d06d994487e3c74de522a95f3df00ad9dfce95d056589fd53bf9765e3c2bc217')">نسخ البصمة</button></div>
       </div>
       <a class="fl-btn alt" href="verify-release.sh" download>⬇ تحميل</a>
     </div>
     <div class="fl-row">
-      <div class="fl-ico">🕰</div>
+      <div class="fl-ico">⚖</div>
       <div class="fl-info">
-        <div class="fl-name">Masrofi-v1.7.0.apk</div>
-        <div class="fl-desc">إصدار قديم مرجعي بتوقيع قديم — لا يرقّى مباشرة إلى v2.2.1</div>
-        <div class="fl-meta">340.4 KB • SHA-256: db0cc2ef6c…e0795e <button class="fl-copy" onclick="cp(this,'db0cc2ef6c02a0040e06ccbb5a235be2fd10dad755736ca0ed84eddb10e0795e')">نسخ البصمة</button></div>
+        <div class="fl-name">LICENSE</div>
+        <div class="fl-desc">ترخيص MIT — مفتوح المصدر (جذر المستودع ليكتشفه GitHub)</div>
+        <div class="fl-meta">1.1 KB • SHA-256: 37a2b75cb5…e4f87b <button class="fl-copy" onclick="cp(this,'37a2b75cb5c5b7d450a205142709dc64fbcbe644cb1ebc4ef4676c7181e4f87b')">نسخ البصمة</button></div>
       </div>
-      <a class="fl-btn alt" href="Masrofi-v1.7.0.apk" download>⬇ تحميل</a>
+      <a class="fl-btn alt" href="LICENSE" download>⬇ تحميل</a>
+    </div>
+    <div class="fl-row">
+      <div class="fl-ico">🚫</div>
+      <div class="fl-info">
+        <div class="fl-name">.gitignore</div>
+        <div class="fl-desc">يمنع رفع المفاتيح والتوكنات وAPK القديمة — مع استثناء APK الإصدار الحالي</div>
+        <div class="fl-meta">0.4 KB • SHA-256: 4039e55f1d…5b34d6 <button class="fl-copy" onclick="cp(this,'4039e55f1dcdf8e101de4b24eabeede44a967dc1e5aafecda410dd03cf5b34d6')">نسخ البصمة</button></div>
+      </div>
+      <a class="fl-btn alt" href=".gitignore" download>⬇ تحميل</a>
     </div>
     </div>
-  </div>
-  <!-- FILELIST:END -->
-
-  <div class="card">
-    <h3>🛡 الخصوصية</h3>
-    <ul>
-      <li>قاعدة بيانات SQLite محلية بالكامل — لا يرسل التطبيق أي بيانات للخارج</li>
-      <li>كلمات المرور SHA-256 مع Salt عشوائي لكل مستخدم</li>
-      <li>الاتصال الوحيد بالإنترنت: فحص الإصدار في update.json</li>
-    </ul>
   </div>
 
   <footer>
-    <p>تطوير <b>مــروان السيــدي | Marwan Alsidi</b> • دولــة لــيـبـيـا 🇱🇾 • Alsidi Group</p>
-    <p>مصروفي v2.2.1 (versionCode 26) — صفحة مكتفية ذاتياً تعمل دون إنترنت</p>
+    <p>تطوير <b>مــروان السيــدي | Marwan Alsidi</b> • دولــة لــيـبـيـا 🇱🇾 • Alsidi Group • ترخيص MIT</p>
+    <p>مصروفي v2.3.1 (versionCode 28) — صفحة مكتفية ذاتياً تعمل دون إنترنت</p>
   </footer>
 </div>
 <div class="copied" id="copied">✔ تم النسخ</div>

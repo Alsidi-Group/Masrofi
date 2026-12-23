@@ -7,7 +7,7 @@
 keystore.properties
 # استثناء: APK الإصدار الحالي فقط (رابط التحديث المباشر يعتمده)
 Masrofi-v*.apk
-!Masrofi-v2.3.0.apk
+!Masrofi-v2.3.1.apk
 *.idsig
 
 # مخارج البناء ومجلدات العمل المفكوكة
